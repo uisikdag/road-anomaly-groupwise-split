@@ -17,7 +17,9 @@ from PIL import Image
 #   - the 6,409 images come from only ~2,150 distinct source photos: most photos are present as
 #     ~3 Roboflow-augmented copies (flip / rotation / grayscale / brightness / crop), and these
 #     copies are spread over train, val and test;
-#   - consecutive video frames (e.g. 00639 / 00640) are near-identical but sit in different splits.
+#   - images with neighbouring file numbers (e.g. 00639 / 00640) are near-identical but sit in
+#     different splits. The numbering suggests consecutive video frames, but the dataset contains no
+#     video files or metadata, so "frame", "video" and "sequence" below are inferred from file names.
 #
 # This script groups every image with all of its copies and near-identical frames, and assigns
 # each GROUP to exactly one split, so no photo (or augmented copy of it) appears in two splits.
@@ -25,18 +27,18 @@ from PIL import Image
 #   group  = union of  (a) same source name  (file name before "_jpg.rf.<hash>")
 #                      (b) perceptual near-duplicates: 256-bit dHash distance <= NEAR_DUP_BITS or
 #                          64-bit DCT pHash distance <= PHASH_BITS, each taking the minimum over the
-#                          8 flips/rotations of the image (catches augmented copies and video frames)
-#                      (c) video segments: frames of the same video (same name prefix) are ordered by
+#                          8 flips/rotations of the image (catches augmented copies and adjacent frames)
+#                      (c) numbered sequences (presumed video): files with the same name prefix are ordered by
 #                          frame number and cut into segments of SEQ_BLOCK consecutive frames
 #   guard  = after the split, any val/test frame within SEQ_GUARD positions of a frame of the same
-#            video in another split is dropped (buffer between neighbouring video segments)
+#            sequence in another split is dropped (buffer between neighbouring segments)
 #   split  = group-level, class-stratified 70 / 15 / 15 (by number of distinct source photos)
 #   train  = every image of the group (augmented copies kept), byte-identical files removed
 #   val/test = ONE image per source photo (the medoid of its copies), so evaluation counts each
 #              photo once
 #
 # Output: road_anomaly_dataset_clean/{train,val,test}/{images,labels}, data.yaml,
-#         test_gc/images (CAM sample images), manifest.csv and dataset_report.json.
+#         test_gc/images (sample images for the class-logit maps), manifest.csv and dataset_report.json.
 #
 # WARNING: --dst is deleted first if it exists.
 #
@@ -51,7 +53,7 @@ TARGET = {"train": 0.70, "val": 0.15, "test": 0.15}
 NEAR_DUP_BITS = 28          # of 256; chosen by visual inspection of nearest-neighbour pairs
 PHASH_BITS = 2              # of 63; only together with dHash <= PHASH_DHASH_BITS (pHash alone chains images)
 PHASH_DHASH_BITS = 48
-SEQ_BLOCK = 100             # consecutive frames per video segment
+SEQ_BLOCK = 100             # consecutive file numbers per segment
 SEQ_GUARD = 3               # frame positions; buffer between segments that land in different splits
 HASH_SIZE = 16
 N_CAM_SAMPLES = 8
@@ -170,7 +172,7 @@ def main():
     near = (D <= NEAR_DUP_BITS) | ((DP <= PHASH_BITS) & (D <= PHASH_DHASH_BITS))
     for i, j in zip(*np.where(np.triu(near, 1))):
         union(i, j)
-    # frame position of every source photo within its video
+    # position of every source photo within its numbered sequence
     fam_frames = collections.defaultdict(set)
     for it in items:
         sid = sequence_id(it["src"])
@@ -290,7 +292,7 @@ def main():
         f.write("train: ./train/images\nval: ./val/images\ntest: ./test/images\n\n"
                 f"nc: {len(CLASS_NAMES)}\nnames: {CLASS_NAMES}\n")
 
-    # ---- CAM sample images: one test image per class + extra, deterministic ----------------------
+    # ---- sample images for the class-logit maps: one test image per class + extra, deterministic ----------------------
     os.makedirs(os.path.join(args.dst, "test_gc", "images"))
     test_imgs = sorted(os.listdir(os.path.join(args.dst, "test", "images")))
     picked = []
