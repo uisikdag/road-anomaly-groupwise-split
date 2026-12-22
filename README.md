@@ -35,3 +35,6 @@ python evaluate_test_detector.py --weights trained_weights/yolo26m/yolo26m_seed0
 - The dataset has no video or location labels. Images were grouped by source file name, perceptual hashes and file numbering, so separation by video or road segment is not verified.
 - YOLO26 was evaluated in the paper with the one-to-many branch followed by NMS (`end2end=False`), like the other models.
 - Trained weights, the other analysis scripts and per-run outputs are available from the corresponding author upon reasonable request.
+
+## Licence
+The code and the split and fold files in this repository are released under the MIT licence (see `LICENSE`). The images are not part of this repository and remain under the terms of the Kaggle dataset and its sources.
