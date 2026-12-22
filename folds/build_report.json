@@ -1,0 +1,18 @@
+{
+  "k": 5,
+  "seed": 0,
+  "restarts": 400,
+  "objective": 0.7726801333491796,
+  "n_groups": 53,
+  "n_photos": 2133,
+  "n_files": 4825,
+  "largest_group_photos": 200,
+  "checks": {
+    "every_group_in_one_fold": true,
+    "every_photo_in_one_group": true,
+    "one_eval_copy_per_photo": true,
+    "no_group_in_two_roles_any_round": true,
+    "every_class_in_every_test_fold": true,
+    "every_class_in_every_train": true
+  }
+}

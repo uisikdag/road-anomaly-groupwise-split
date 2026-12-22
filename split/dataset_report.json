@@ -1,0 +1,75 @@
+{
+  "source": "road_anomaly_dataset",
+  "seed": 0,
+  "near_dup_bits": 28,
+  "phash_bits": 2,
+  "phash_dhash_bits": 48,
+  "seq_block": 100,
+  "seq_guard": 3,
+  "input_images": 6409,
+  "distinct_source_photos": 2154,
+  "groups": 53,
+  "largest_group": 621,
+  "splits": {
+    "train": {
+      "images": 4191,
+      "source_photos": 1499,
+      "labels": 6732,
+      "per_class": {
+        "Crack": 2087,
+        "Pothole": 2932,
+        "Speedbump": 1713
+      },
+      "image_sizes": {
+        "640x640": 3069,
+        "480x480": 1122
+      }
+    },
+    "val": {
+      "images": 335,
+      "source_photos": 335,
+      "labels": 502,
+      "per_class": {
+        "Crack": 172,
+        "Pothole": 206,
+        "Speedbump": 124
+      },
+      "image_sizes": {
+        "640x640": 237,
+        "480x480": 98
+      }
+    },
+    "test": {
+      "images": 299,
+      "source_photos": 299,
+      "labels": 443,
+      "per_class": {
+        "Speedbump": 121,
+        "Pothole": 164,
+        "Crack": 158
+      },
+      "image_sizes": {
+        "640x640": 200,
+        "480x480": 99
+      }
+    }
+  },
+  "closest_cross_split_phash": [
+    2,
+    2,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "duplicate_file_names_within_kept": 0,
+  "leak_check": {
+    "cross_split_sequence_neighbours": 0,
+    "cross_split_near_duplicate_pairs": 0,
+    "source_photos_in_two_splits": 0
+  }
+}

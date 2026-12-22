@@ -1,0 +1,7 @@
+# evaluation environment of the paper; the 12 main models were trained with ultralytics 8.4.178
+ultralytics==8.4.18
+torch==2.10.0
+numpy==2.2.6
+pandas
+pillow
+psutil

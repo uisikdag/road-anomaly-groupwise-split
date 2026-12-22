@@ -1,0 +1,7 @@
+road_anomaly_dataset/
+road_anomaly_dataset_clean/
+cv_folds/
+runs/
+trained_weights/
+*.pt
+__pycache__/
